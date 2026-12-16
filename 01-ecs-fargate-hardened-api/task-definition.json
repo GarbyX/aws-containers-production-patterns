@@ -1,0 +1,52 @@
+{
+    "family": "secure-order-api",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "cpu": "512",
+    "memory": "1024",
+    "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/ecsTaskExecutionRole",
+    "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/secureOrderApiTaskRole",
+    "containerDefinitions": [
+        {
+            "name": "secure-order-api",
+            "image": "<ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/secure-order-api:1.0.0",
+            "essential": true,
+            "readonlyRootFilesystem": true,
+            "user": "1000:1000",
+            "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "protocol": "tcp"
+                }
+            ],
+            "mountPoints": [
+                {
+                    "sourceVolume": "tmp-volume",
+                    "containerPath": "/tmp",
+                    "readOnly": false
+                }
+            ],
+            "secrets": [
+                {
+                    "name": "DB_CONNECTION_STRING",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:prod/order-api/db"
+                }
+            ],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/secure-order-api",
+                    "awslogs-region": "us-east-1",
+                    "awslogs-stream-prefix": "ecs"
+                }
+            }
+        }
+    ],
+    "volumes": [
+        {
+            "name": "tmp-volume"
+        }
+    ]
+}
